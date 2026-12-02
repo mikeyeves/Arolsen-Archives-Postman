@@ -1,0 +1,421 @@
+{
+ "info": {
+  "name": "Arolsen Archives Online Collections (unofficial ASMX JSON API)",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+  "description": "The JSON web service behind collections.arolsen-archives.org (Arolsen Archives, the International Center on Nazi Persecution: 30+ million documents, concentration-camp registers, deportation lists, post-war DP and emigration files, Central Name Index). Undocumented and unofficial: found by reading the site's own Angular front end, December 2026. No key needed.\n\nEvery response is wrapped as {\"d\": ...}.\n\nSEARCH IS STATEFUL: (1) BuildQueryGlobalForAngular stores the query on the server under your uniqueId and the session cookie; (2) GetCount and GetPersonList / GetArchiveList read it back. Keep Postman's cookie jar on, use the same {{unique_id}} for all calls of one search, and set a new uniqueId (any GUID) for a new search. Without the session cookie GetPersonList returns an empty list.\n\nGetPersonList pages 1,000 rows at a time (rowNum 0, 1000, 2000...).\n\nThe documents concern victims of Nazi persecution. Follow Arolsen's terms of use and data-protection rules; be polite (one request at a time)."
+ },
+ "variable": [
+  {
+   "key": "base",
+   "value": "https://collections-server.arolsen-archives.org/ITS-WS.asmx"
+  },
+  {
+   "key": "lang",
+   "value": "en"
+  },
+  {
+   "key": "unique_id",
+   "value": "6f1c2a9e-0000-4000-8000-000000000001"
+  },
+  {
+   "key": "search",
+   "value": "Einig"
+  },
+  {
+   "key": "row_num",
+   "value": "0"
+  },
+  {
+   "key": "obj_id",
+   "value": "127187831"
+  },
+  {
+   "key": "parent_id",
+   "value": "228744"
+  }
+ ],
+ "item": [
+  {
+   "name": "1 Search (stateful)",
+   "item": [
+    {
+     "name": "Step 1 - Build query (names and topics)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/BuildQueryGlobalForAngular",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "BuildQueryGlobalForAngular"
+       ]
+      },
+      "description": "Stores the search server-side. synSearch true = include spelling variants (Einig also finds Eineg, Enig, Einyg). archiveIds [] = whole archive. Returns {d:true}. Tested 2 Dec 2026.",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n \"uniqueId\": \"{{unique_id}}\",\n \"lang\": \"{{lang}}\",\n \"archiveIds\": [],\n \"strSearch\": \"{{search}}\",\n \"synSearch\": true\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "Step 2a - Count people",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/GetCount",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "GetCount"
+       ]
+      },
+      "description": "Returns the number of person rows as a string. Tested: Einig 111, Hausman 3051, Genadinik 9.",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n \"uniqueId\": \"{{unique_id}}\",\n \"lang\": \"{{lang}}\",\n \"searchType\": \"person\",\n \"useFilter\": false\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "Step 2b - Count topics (archive units)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/GetCount",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "GetCount"
+       ]
+      },
+      "description": "Number of archive-unit (topic) hits.",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n \"uniqueId\": \"{{unique_id}}\",\n \"lang\": \"{{lang}}\",\n \"searchType\": \"archive\",\n \"useFilter\": false\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "Step 3a - Person list",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/GetPersonList",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "GetPersonList"
+       ]
+      },
+      "description": "Up to 1,000 PersData rows: ObjId (document id), LastName, FirstName, MaidenName, PlaceBirth, Dob, PrisonerNumber, Father, Mother, Religion, Nationality, Date_of_decease, Last_residence_*, Signature (collection). Document page: https://collections.arolsen-archives.org/en/document/{ObjId}. Tested.",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n \"uniqueId\": \"{{unique_id}}\",\n \"lang\": \"{{lang}}\",\n \"rowNum\": {{row_num}},\n \"orderBy\": \"LastName\",\n \"orderType\": \"asc\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "Step 3b - Topic (archive) list",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/GetArchiveList",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "GetArchiveList"
+       ]
+      },
+      "description": "Archive-unit hits (ITSDataValues: Title, id, Signature, RefCode, fileCount, treeLevel). Tested 2 Dec 2026.",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n \"uniqueId\": \"{{unique_id}}\",\n \"lang\": \"{{lang}}\",\n \"orderBy\": \"Signature\",\n \"orderType\": \"asc\",\n \"rowNum\": {{row_num}}\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "2 Documents and images",
+   "item": [
+    {
+     "name": "Images for a document",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/GetFileByObj",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "GetFileByObj"
+       ]
+      },
+      "description": "ViewerImages: image (full JPEG, written as https:\\\\host/... - replace the backslashes with //), thmbnl (?width=700), docCounter, descId (archive unit), relatedLink. Tested with 127187831 (Mayer Wolf Einig, Berlin deportation list).",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n \"objId\": {{obj_id}},\n \"lang\": \"{{lang}}\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "Documents in an archive unit",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/GetFileByParent",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "GetFileByParent"
+       ]
+      },
+      "description": "ViewerImages for every document in a unit (descId from GetFileByObj). Tested with 228744 (Berlin deportation list unit).",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n \"parentId\": {{parent_id}},\n \"rowNum\": 0,\n \"lang\": \"{{lang}}\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "Count documents in an archive unit",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/getFileByParentCount",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "getFileByParentCount"
+       ]
+      },
+      "description": "Returns the count as a string. Tested: 228744 = 150.",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n \"parentId\": {{parent_id}},\n \"lang\": \"{{lang}}\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "3 Archive tree",
+   "item": [
+    {
+     "name": "Child units of a node",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/GetValuesForAngular",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "GetValuesForAngular"
+       ]
+      },
+      "description": "Browse the archive tree by unit id. Returned [] for a leaf unit (228744); use a higher-level id from GetArchiveList ReportsTo.",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n \"parentId\": {{parent_id}},\n \"lang\": \"{{lang}}\",\n \"orderBy\": \"SequenceNo\",\n \"strSearch\": \"\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "4 Website links (HTML)",
+   "item": [
+    {
+     "name": "Search page",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "https://collections.arolsen-archives.org/en/search?s={{search}}",
+       "protocol": "https",
+       "host": [
+        "collections",
+        "arolsen-archives",
+        "org"
+       ],
+       "path": [
+        "en",
+        "search"
+       ],
+       "query": [
+        {
+         "key": "s",
+         "value": "{{search}}"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "Document page",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "https://collections.arolsen-archives.org/en/document/{{obj_id}}",
+       "protocol": "https",
+       "host": [
+        "collections",
+        "arolsen-archives",
+        "org"
+       ],
+       "path": [
+        "en",
+        "document",
+        "{{obj_id}}"
+       ]
+      }
+     }
+    }
+   ]
+  }
+ ]
+}
